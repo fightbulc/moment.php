@@ -305,6 +305,27 @@ class MomentTest extends TestCase
         self::assertTrue($s->isSame($i, 'hour'));
     }
 
+    public function testCompareSameLocalDayAcrossUtcMidnight()
+    {
+        $early = new Moment('2018-05-16 00:30:00', 'Europe/Copenhagen');
+        $late = new Moment('2018-05-16 22:00:00', 'Europe/Copenhagen');
+
+        self::assertTrue($early->isSame($late, 'day'));
+        self::assertFalse($early->isBefore($late, 'day'));
+        self::assertFalse($late->isAfter($early, 'day'));
+        self::assertTrue($early->isBefore($late));
+    }
+
+    public function testCompareDifferentLocalDaysWithinOneUtcDay()
+    {
+        $before = new Moment('2018-05-15 23:30:00', 'Europe/Copenhagen');
+        $after = new Moment('2018-05-16 00:30:00', 'Europe/Copenhagen');
+
+        self::assertFalse($before->isSame($after, 'day'));
+        self::assertTrue($before->isBefore($after, 'day'));
+        self::assertTrue($after->isAfter($before, 'day'));
+    }
+
     public function testIsSameDay()
     {
         $s = new Moment('2014-01-01T00:14:00+0230');

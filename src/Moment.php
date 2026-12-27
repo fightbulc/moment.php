@@ -1156,6 +1156,21 @@ class Moment extends \DateTime
     }
 
     /**
+     * Use local period boundaries for a shared timezone and UTC across zones.
+     *
+     * @param Moment $other
+     * @param string $period
+     * @return int
+     */
+    private function periodTimestamp($other, $period)
+    {
+        $sameTimezone = $this->getTimezone()->getName() === $other->getTimezone()->getName();
+        $moment = $sameTimezone ? $this->cloning() : $this->toUTC();
+
+        return $moment->startOf($period)->getTimestamp();
+    }
+
+    /**
      * Check if a moment is the same as another moment
      *
      * @param string|Moment $dateTime
@@ -1168,7 +1183,7 @@ class Moment extends \DateTime
     {
         $dateTime = $this->isMoment($dateTime) ? $dateTime : new Moment($dateTime);
 
-        return (bool)($this->toUTC()->startOf($period)->getTimestamp() === $dateTime->toUTC()->startOf($period)->getTimestamp());
+        return $this->periodTimestamp($dateTime, $period) === $dateTime->periodTimestamp($this, $period);
     }
 
     /**
@@ -1184,7 +1199,7 @@ class Moment extends \DateTime
     {
         $dateTime = $this->isMoment($dateTime) ? $dateTime : new Moment($dateTime);
 
-        return (bool)($this->toUTC()->startOf($period)->getTimestamp() < $dateTime->toUTC()->startOf($period)->getTimestamp());
+        return $this->periodTimestamp($dateTime, $period) < $dateTime->periodTimestamp($this, $period);
     }
 
     /**
